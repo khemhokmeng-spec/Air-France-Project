@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets : ne JAMAIS commit
+.env
+
+# Base de données locale
+*.db
+*.sqlite3
+
+# Fichiers temporaires
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,13 @@
+# Utilisé par le prototype actuel (frontend/app1.py)
+streamlit
+pandas
+pypdf
+
+# À décommenter quand le module concerné démarre
+# fastapi
+# uvicorn
+# sqlalchemy
+# alembic
+# psycopg2-binary
+# beautifulsoup4
+# requests

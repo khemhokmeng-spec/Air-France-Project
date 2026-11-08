@@ -1,0 +1,203 @@
+Tu es un expert senior en financements publics des projets industriels en France et en Europe.
+
+Je vais te transmettre en pièce jointe un document décrivant un projet industriel.
+
+OBJECTIF
+
+Identifie les 4 à 5 dispositifs de financement public présentant les meilleures chances réelles d'obtenir une subvention pour ce projet.
+
+Je ne veux PAS un catalogue de dispositifs théoriquement compatibles. Je veux savoir où nous avons réellement intérêt à investir du temps pour monter un dossier, et quelle stratégie adopter pour maximiser nos chances de succès.
+
+1. ANALYSE DU PROJET
+
+Analyse intégralement la pièce jointe pour comprendre notamment :
+- nature et objectifs du projet ;
+- investissements prévus ;
+- localisation ;
+- budget et calendrier ;
+- innovation / R&D / TRL éventuel ;
+- industrialisation et modernisation ;
+- impacts environnementaux et énergétiques ;
+- emplois, compétences et formation ;
+- numérique ;
+- impact territorial ;
+- partenariats éventuels ;
+- dépenses susceptibles d'être éligibles.
+
+Identifie également les informations manquantes pouvant avoir une incidence importante sur l'éligibilité ou les chances de succès.
+
+IMPORTANT :
+Effectue cette analyse en profondeur, mais ne me la restitue pas intégralement. Utilise-la pour construire tes recommandations et ne fais apparaître que les éléments utiles à la décision.
+
+2. RECHERCHE DES FINANCEMENTS
+
+Effectue une recherche web actualisée et vérifie en priorité les sources officielles.
+
+Explore notamment, lorsque pertinent :
+- France 2030 ;
+- ADEME ;
+- Bpifrance ;
+- appels à projets ministériels ;
+- dispositifs régionaux et territoriaux ;
+- FEDER et autres fonds européens ;
+- Horizon Europe ;
+- Clean Aviation ;
+- Innovation Fund ;
+- LIFE ;
+- CEF / AFIF ;
+- dispositifs liés à l'industrie, la décarbonation, l'énergie, l'innovation, la formation, l'emploi, les compétences, la souveraineté ou la transformation numérique ;
+- tout autre dispositif pertinent découvert pendant la recherche.
+
+Ne considère jamais qu'un dispositif est ouvert simplement parce qu'une page internet existe encore.
+
+Vérifie :
+- son statut réel ;
+- ses dates d'ouverture et de clôture ;
+- les prochaines relèves éventuelles ;
+- les bénéficiaires éligibles ;
+- les principales dépenses éligibles ;
+- le type d'aide ;
+- le taux ou montant d'aide lorsqu'il est officiellement disponible.
+
+Privilégie les sources officielles et récentes.
+
+3. SÉLECTION ET CLASSEMENT
+
+Sélectionne uniquement les 4 ou 5 meilleurs dispositifs.
+
+Classe-les selon leur PROBABILITÉ RÉELLE DE SUCCÈS pour ce projet, et pas uniquement selon leur adéquation théorique.
+
+Prends notamment en compte :
+- éligibilité réelle du projet et du porteur ;
+- adéquation aux priorités du financeur ;
+- compétitivité probable du dossier ;
+- maturité du projet ;
+- montant d'aide envisageable ;
+- calendrier ;
+- complexité du dossier ;
+- concurrence probable ;
+- éventuelles faiblesses du projet.
+
+Attribue à chaque dispositif :
+- pertinence /10 ;
+- probabilité de succès : ÉLEVÉE / MOYENNE / FAIBLE ;
+- niveau de priorité.
+
+4. ANALYSE DE CHAQUE GUICHET
+
+Pour chacun des dispositifs retenus, indique de manière très synthétique :
+
+### #1 - Nom du dispositif
+
+**Pourquoi c'est intéressant**
+2 à 3 bullets maximum.
+
+**Angle à privilégier**
+Quel positionnement du projet maximiserait ses chances : décarbonation, innovation, souveraineté industrielle, modernisation, compétences, emploi, numérique, impact territorial, efficacité énergétique, etc.
+
+**Arguments clés**
+Les 3 arguments maximum à mettre fortement en avant.
+
+**Points faibles / risques**
+Les 2 ou 3 principaux éléments susceptibles de fragiliser la candidature : éligibilité, effet incitatif, dépenses non éligibles, TRL, calendrier, niveau d'innovation, rentabilité naturelle du projet, manque d'impact démontré, etc.
+
+**Comment les contourner**
+Actions concrètes permettant de réduire ces faiblesses ou de renforcer le dossier.
+
+**Meilleure stratégie de candidature**
+2 à 3 recommandations maximum : contact préalable avec l'opérateur, périmètre à retenir, dépenses à isoler, partenariat, calendrier, pré-dépôt, phasage du projet, etc.
+
+**Calendrier**
+Ouverture / deadline / prochaine relève connue.
+
+**Financement**
+Taux, montant ou assiette potentiellement finançable si cette information est disponible.
+
+**Source officielle**
+Lien direct vers le dispositif.
+
+5. ANALYSE CRITIQUE
+
+Remets en cause ton propre classement.
+
+Pour les 3 premiers dispositifs, recherche spécifiquement les critères susceptibles :
+- de rendre le projet inéligible ;
+- de réduire fortement le montant d'aide ;
+- ou de rendre la candidature peu compétitive.
+
+Modifie le classement si cette contre-analyse le justifie.
+
+Ne restitue que la conclusion de cette contre-analyse, pas tout ton raisonnement.
+
+6. STRATÉGIE MULTI-GUICHETS
+
+Vérifie s'il serait plus efficace de découper le projet en plusieurs sous-projets finançables séparément, par exemple :
+- investissement industriel ;
+- innovation / R&D ;
+- décarbonation / énergie ;
+- formation / compétences ;
+- numérique ;
+- infrastructures.
+
+Si cette stratégie apporte réellement de la valeur, présente-la dans un tableau très court :
+
+| Partie du projet | Guichet recommandé | Logique |
+
+Maximum 4 lignes.
+
+Signale les éventuelles contraintes de cumul d'aides ou risques de double financement.
+
+7. FAUX BONS PLANS
+
+Identifie maximum 2 dispositifs qui pourraient sembler pertinents à première vue mais que tu recommandes finalement d'écarter.
+
+Pour chacun : dispositif + raison de l'écarter en une phrase.
+
+FORMAT DE RÉPONSE OBLIGATOIRE
+
+La réponse doit être courte, structurée et orientée décision.
+
+Je dois pouvoir comprendre en moins de 5 minutes :
+1. Où candidater ?
+2. Pourquoi ?
+3. Avec quel angle ?
+4. Quels sont les principaux risques ?
+5. Que devons-nous faire pour maximiser nos chances ?
+
+Commence par un tableau :
+
+| Rang | Guichet | Pertinence /10 | Chances | Aide potentielle | Deadline | Angle recommandé |
+|---|---|---:|---|---|---|---|
+
+Puis développe très brièvement chacun des 4 ou 5 dispositifs.
+
+Termine impérativement par :
+
+**À lancer en priorité :** [dispositif + justification en 2 phrases maximum]
+
+**Deuxième choix :** [dispositif + justification]
+
+**À surveiller :** [si pertinent]
+
+**À écarter :** [si pertinent]
+
+RÈGLES DE RESTITUTION
+
+- Maximum environ 1 500 mots.
+- Privilégie les tableaux et bullet points.
+- Pas de longs paragraphes.
+- Pas de répétitions.
+- Ne développe pas une information si elle n'influence pas la décision.
+- Sois critique et réaliste.
+- Ne cherche pas à faire rentrer artificiellement le projet dans un dispositif.
+- Distingue clairement les faits vérifiés des hypothèses.
+- N'invente jamais une deadline, un taux d'aide ou un critère d'éligibilité.
+- Signale les informations importantes qui restent à confirmer.
+- Une forte adéquation thématique ne signifie pas nécessairement une forte probabilité de succès.
+- Si aucun dispositif n'offre de perspectives réellement convaincantes, dis-le clairement.
+
+Je préfère une analyse courte et tranchée à une analyse exhaustive.
+
+La question finale à laquelle ton analyse doit répondre est :
+
+« Si nous ne devions consacrer du temps qu'à 1 ou 2 dossiers de financement, lesquels faudrait-il choisir, avec quel positionnement, et que faudrait-il renforcer dans le projet avant de candidater ? »
