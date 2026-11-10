@@ -1,3 +1,3 @@
 # Tests
 
-À remplir au fur et à mesure (pytest).
+To be filled in as the project grows (pytest).

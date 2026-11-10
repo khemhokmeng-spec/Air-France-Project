@@ -1,41 +1,41 @@
-# FundingFinder — Automatisation de la recherche de financements
+# FundingFinder — Automating the search for funding
 
-Projet PI2 (équipe P53_T3, ESILV) pour Air France.
-Outil qui centralise les opportunités de financement externe (Bpifrance, ADEME,
-Région Île-de-France, France 2030) et aide à repérer celles qui correspondent
-aux projets d'Air France.
+PI2 project (team P53_T3, ESILV) for Air France.
+A tool that gathers external funding opportunities (Bpifrance, ADEME,
+Île-de-France Region, France 2030) in one place and helps identify the ones
+that match Air France's projects.
 
-## Lancer le prototype actuel
+## Run the current prototype
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate        # Windows : .venv\Scripts\activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run frontend/app1.py
 ```
 
-`frontend/app1.py` est la version la plus récente (veille + analyse de projet).
-`frontend/app.py` est la première version, gardée pour référence.
-Les données affichées sont pour l'instant fictives.
+`frontend/app1.py` is the latest version (funding watch + project analysis).
+`frontend/app.py` is the first version, kept for reference.
+The data shown is fictional for now.
 
-## Organisation du dépôt
+## Repository layout
 
-| Dossier | Contenu | Responsables |
+| Folder | Content | Owners |
 |---|---|---|
-| `frontend/` | Interface Streamlit (liste d'offres, filtres, détails, analyse de projet) | Manon, Russell |
-| `backend/` | API FastAPI et scrapers de collecte (`backend/scrapers/`) | Hok-Meng, Oussama |
-| `database/` | Schéma, modèles SQLAlchemy, migrations | Rakesh, Haoyu |
-| `ai/` | Matching et scoring, résumés automatiques, prompts | Rakesh, Haoyu |
-| `docs/` | Documentation, organisation de l'équipe | Tous |
-| `tests/` | Tests | Tous |
+| `frontend/` | Streamlit interface (offer list, filters, details, project analysis) | Manon, Russell |
+| `backend/` | FastAPI API and collection scrapers (`backend/scrapers/`) | Hok-Meng, Oussama |
+| `database/` | Schema, SQLAlchemy models, migrations | Rakesh, Haoyu |
+| `ai/` | Matching and scoring, automatic summaries, prompts | Rakesh, Haoyu |
+| `docs/` | Documentation, team organization | Everyone |
+| `tests/` | Tests | Everyone |
 
-Répartition issue de `docs/Organization.docx`. Elle peut évoluer.
+Split taken from `docs/Organization.docx`. It may change.
 
-## Prochaines étapes
+## Next steps
 
-1. Définir les champs d'une offre (voir `database/README.md`).
-2. Remplacer les données fictives du frontend par la base de données.
-3. Écrire un premier scraper (une source) et le brancher sur la base.
-4. Remplacer l'analyse par mots-clés par un vrai scoring.
+1. Define the fields of a funding offer (see `database/README.md`).
+2. Replace the fictional frontend data with the database.
+3. Write a first scraper (one source) and connect it to the database.
+4. Replace the keyword-based analysis with real scoring.
 
-Voir `CONTRIBUTING.md` pour la façon de travailler à plusieurs.
+See `CONTRIBUTING.md` for how to work together.

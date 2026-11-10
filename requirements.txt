@@ -1,9 +1,9 @@
-# Utilisé par le prototype actuel (frontend/app1.py)
+# Used by the current prototype (frontend/app1.py)
 streamlit
 pandas
 pypdf
 
-# À décommenter quand le module concerné démarre
+# Uncomment when the relevant module starts
 # fastapi
 # uvicorn
 # sqlalchemy

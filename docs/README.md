@@ -1,6 +1,6 @@
 # Documentation
 
-- `Organization.docx` : répartition des modules, technologies et responsabilités.
+- `Organization.docx`: split of modules, technologies and responsibilities.
 
-À ajouter : documentation technique, documentation utilisateur, compte rendu des
-réunions avec Air France.
+To add: technical documentation, user documentation, minutes of meetings with
+Air France.

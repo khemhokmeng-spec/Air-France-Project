@@ -1,14 +1,15 @@
-# Base de données
+# Database
 
-Responsables : Rakesh, Haoyu.
+Owners: Rakesh, Haoyu.
 
-Prototype : SQLite. Cible : PostgreSQL (voir `docs/Organization.docx`).
+Prototype: SQLite. Target: PostgreSQL (see `docs/Organization.docx`).
 
-## Champs d'une offre (proposition de départ, à valider en équipe)
+## Fields of an offer (starting proposal, to be validated by the team)
 
-Les champs utilisés par le prototype actuel :
-`titre`, `financeur`, `type_aide`, `date_limite`, `resume`, `eligibilite`,
-`pieces_requises`, `mots_cles`, `lien`.
+Fields used by the current prototype (names as in the code):
+`titre` (title), `financeur` (funder), `type_aide` (type of aid),
+`date_limite` (deadline), `resume` (summary), `eligibilite` (eligibility),
+`pieces_requises` (required documents), `mots_cles` (keywords), `lien` (link).
 
-À discuter : montant, thématique, date de publication, source, identifiant
-unique pour détecter les doublons et les mises à jour.
+To discuss: amount, topic, publication date, source, and a unique identifier
+to detect duplicates and updates.
