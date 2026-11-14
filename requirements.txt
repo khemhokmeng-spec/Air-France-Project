@@ -1,13 +1,8 @@
 # Used by the current prototype (frontend/app1.py)
+
 streamlit
 pandas
 pypdf
-
-# Uncomment when the relevant module starts
-# fastapi
-# uvicorn
-# sqlalchemy
-# alembic
-# psycopg2-binary
-# beautifulsoup4
-# requests
+python-pptx
+python-docx
+openpyxl
