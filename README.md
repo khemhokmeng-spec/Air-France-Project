@@ -1,9 +1,8 @@
 # FundingFinder — Automating the search for funding
 
 PI2 project (team P53_T3, ESILV) for Air France.
-A tool that gathers external funding opportunities (Bpifrance, ADEME,
-Île-de-France Region, France 2030) in one place and helps identify the ones
-that match Air France's projects.
+
+A tool that gathers external funding opportunities (Bpifrance, ADEME, Île-de-France Region, France 2030) in one place and helps identify the ones that match Air France's projects.
 
 ## Run the current prototype
 
