@@ -18,7 +18,7 @@ HEADERS = {"User-Agent": "ESILV-PI2-FundingFinder (projet etudiant)"}
 
 # Offer pages to collect: copy 5 to 10 addresses from your browser.
 OFFER_URLS = [
-    "https://www.bpifrance.fr/catalogue-offres/eq-30-accelerateur-creation-developpement"
+    "https://www.bpifrance.fr/catalogue-offres"
 ]
 
 # Fields every scraper must return for each offer.
