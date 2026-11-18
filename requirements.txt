@@ -6,3 +6,6 @@ pypdf
 python-pptx
 python-docx
 openpyxl
+
+# Aides-territoires API connector
+requests
