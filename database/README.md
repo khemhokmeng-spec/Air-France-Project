@@ -13,3 +13,11 @@ Fields used by the current prototype (names as in the code):
 
 To discuss: amount, topic, publication date, source, and a unique identifier
 to detect duplicates and updates.
+
+## SQLite storage
+
+Use `database.storage.save_offers(offers)` to insert or update normalized offer dictionaries. The local file is `data/funding.db` and is ignored by Git. `load_offers()` returns offers ordered by deadline, with undated offers last. Lists are stored as JSON.
+
+Duplicate identity uses `source`, `titre`, `financeur`, and `lien`; repeated records update their details. This is a prototype key until source-specific identifiers are agreed.
+
+Run `python -m database.sync_aides_territoires` from the repository root to fetch all eligible Aides-territoires offers and upsert them into SQLite.
