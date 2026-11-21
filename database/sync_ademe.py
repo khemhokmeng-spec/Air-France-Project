@@ -10,6 +10,9 @@ CSV_PATH = DB_PATH.parent / "ademe_offers.csv"
 def sync_ademe(db_path=DB_PATH, csv_path=CSV_PATH):
     """Return (number of offers processed, number of offers new in the CSV)."""
     offers = fetch_offers()
+    if not offers:
+        # Most likely the source changed or is down: keep the previous data.
+        raise RuntimeError("No ADEME offer collected; CSV and database left unchanged")
     count = save_offers(offers, db_path)
     new = write_offers_csv(offers, csv_path)
     return count, new

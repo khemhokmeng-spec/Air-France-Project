@@ -1,0 +1,48 @@
+name: Daily offers update
+
+# Refreshes data/ademe_offers.csv every day and commits it when it changed.
+# Scheduled runs only start once this file is on the default branch (main).
+
+on:
+  schedule:
+    - cron: "0 5 * * *" # every day at 05:00 UTC (06:00 or 07:00 in Paris)
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run tests
+        run: python -m unittest discover tests
+
+      - name: Collect ADEME offers
+        run: python -m database.sync_ademe
+
+      - name: Commit the updated CSV
+        run: |
+          if [ -z "$(git status --porcelain data/ademe_offers.csv)" ]; then
+            echo "No change in the offers."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ademe_offers.csv
+          git commit -m "Update ADEME offers ($(date -u +%Y-%m-%d))"
+          git push
