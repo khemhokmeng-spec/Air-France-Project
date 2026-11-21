@@ -24,7 +24,18 @@ Run `python -m database.sync_aides_territoires` from the repository root to fetc
 
 Run `python -m database.sync_ile_de_france` to fetch Île-de-France offers and upsert them into SQLite.
 
+Run `python -m database.sync_ademe` to fetch the open ADEME offers and upsert them into SQLite. No API key is needed. The same run also writes `data/ademe_offers.csv` with the columns agreed with the frontend team (`titre, financeur, type_aide, date_limite, date_ajout, resume, eligibilite, pieces_requises, mots_cles, lien`). `date_ajout` is the day an offer was first collected and is kept from one run to the next, so new offers can be spotted.
+
+Notes on the ADEME offers:
+
+- They include programs run by ADEME and programs run with ADEME by another operator (Bpifrance, CCI, some Regions); `financeur` lists every operator, the contact operator first.
+- `type_aide` is `Subvention`, `Prêt`, `Étude` (a study or diagnostic, usually subsidised) or `Formation`.
+- `pieces_requises` is empty because the source does not list the documents to provide. `date_maj` is empty because the source gives no per-offer update date.
+- An empty `date_limite` means the source gives no end date.
+
 ## Sources and attribution
+
+- ADEME offers: “Transition écologique des entreprises” (Mission Transition Écologique, a public service of the French State and ADEME), https://mission-transition-ecologique.beta.gouv.fr/aides-entreprise — public JSON feed `/api/programs`, read once per run. The feed is not officially documented, so the collector may need an update if it changes. ADEME's own site (agirpourlatransition.ademe.fr) blocks automated requests and is not scraped; offers link to it.
 
 - Aides-territoires: https://aides-territoires.beta.gouv.fr/ — cite the source and its latest data update.
 - Région Île-de-France, “Aides et appels à projets de la Région”: https://data.iledefrance.fr/explore/dataset/aides-appels-a-projets/ — Licence Ouverte Etalab v2.0. Cite the source and show the latest dataset update date displayed on the portal.
