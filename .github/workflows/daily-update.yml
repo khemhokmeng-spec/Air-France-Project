@@ -19,9 +19,6 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      # Optional repository secret; without it the Aides-territoires step is skipped.
-      AIDES_TERRITOIRES_API_KEY: ${{ secrets.AIDES_TERRITOIRES_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -47,9 +44,16 @@ jobs:
       - name: Collect Île-de-France offers
         run: python -m database.sync_ile_de_france
 
+      # Needs the repository secret AIDES_TERRITOIRES_API_KEY
+      # (Settings -> Secrets and variables -> Actions).
       - name: Collect Aides-territoires offers
-        if: env.AIDES_TERRITOIRES_API_KEY != ''
+        env:
+          AIDES_TERRITOIRES_API_KEY: ${{ secrets.AIDES_TERRITOIRES_API_KEY }}
         run: |
+          if [ -z "$AIDES_TERRITOIRES_API_KEY" ]; then
+            echo "Missing repository secret AIDES_TERRITOIRES_API_KEY"
+            exit 1
+          fi
           echo "AIDES_TERRITOIRES_API_KEY=$AIDES_TERRITOIRES_API_KEY" > .env
           python -m database.sync_aides_territoires
 
