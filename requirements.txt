@@ -7,5 +7,6 @@ python-pptx
 python-docx
 openpyxl
 
-# Aides-territoires API connector
+# Collectors (APIs and Bpifrance scraper)
 requests
+beautifulsoup4
