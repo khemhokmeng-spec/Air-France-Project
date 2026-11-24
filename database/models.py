@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -79,3 +79,22 @@ class SavedApplication(TimestampMixin, Base):
     user: Mapped["User"] = relationship(back_populates="applications")
     project: Mapped["Project"] = relationship(back_populates="applications")
     opportunity: Mapped["FundingOpportunity"] = relationship(back_populates="applications")
+
+
+class CollectedOffer(Base):
+    """Normalized source records used by collectors and CSV export."""
+    __tablename__ = "offers"
+    __table_args__ = (UniqueConstraint("source", "titre", "financeur", "lien",
+                                      name="uq_collected_offer"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    titre: Mapped[str] = mapped_column(Text)
+    financeur: Mapped[str] = mapped_column(Text)
+    type_aide: Mapped[str] = mapped_column(Text)
+    date_limite: Mapped[str] = mapped_column(Text)
+    resume: Mapped[str] = mapped_column(Text)
+    eligibilite: Mapped[str] = mapped_column(Text)
+    lien: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(Text)
+    date_maj: Mapped[str] = mapped_column(Text)
+    pieces_requises: Mapped[list[str]] = mapped_column(JSON)
+    mots_cles: Mapped[list[str]] = mapped_column(JSON)

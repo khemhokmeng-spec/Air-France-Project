@@ -1,11 +1,10 @@
 # Tests
 
-After installing the requirements, run this from the repository root:
+Install the requirements, then run `python -m unittest discover -s tests -v`.
+Collector parsing tests mock network requests.
 
-```bash
-python -m unittest discover -s tests -p 'test_database.py' -v
-```
-
-The test uses a temporary SQLite database to try the migrations and basic
-queries. It leaves your own database alone. We still need to test with a running
-PostgreSQL server.
+Database and CSV integration tests require PostgreSQL and `TEST_DATABASE_URL`,
+for example `postgresql+psycopg://fundingfinder:change_me@localhost:5432/fundingfinder`.
+The test account must have CREATEDB permission. Each integration test creates a
+uniquely named database, applies migrations, and drops only that database afterward.
+Without this variable, integration tests are reported as skipped.

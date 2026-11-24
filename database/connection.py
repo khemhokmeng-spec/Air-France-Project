@@ -5,6 +5,7 @@ from functools import lru_cache
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 
@@ -13,6 +14,8 @@ def database_url() -> str:
     url = os.getenv("DATABASE_URL")
     if not url:
         raise RuntimeError("Set DATABASE_URL in the environment or .env; see .env.example")
+    if make_url(url).get_backend_name() != "postgresql":
+        raise ValueError("DATABASE_URL must use PostgreSQL")
     return url
 
 

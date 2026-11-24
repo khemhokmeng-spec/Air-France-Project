@@ -7,7 +7,7 @@ connected to the API or Streamlit yet, so the app still shows the sample offers.
 
 ## What is in this folder?
 
-- `models.py` defines the five tables and how they link together.
+- `models.py` defines five application tables and the collector records table.
 - `connection.py` reads the connection URL from `.env` and handles database sessions.
 - `queries.py` has a few queries to get offers, find a user's projects and save an application.
 - `migrations/` keeps track of table changes with Alembic.
@@ -143,7 +143,7 @@ The database must be running and up to date before generating a new migration.
 Use Alembic to create and change tables so everyone can apply the same changes.
 
 `alembic downgrade -1` undoes the last migration. Undoing the first one deletes
-all five tables and their data. To just look at the SQL without connecting to
+the five application tables and their data. To just look at the SQL without connecting to
 PostgreSQL, run `alembic upgrade head --sql`.
 
 ## Running the checks
@@ -152,8 +152,31 @@ PostgreSQL, run `alembic upgrade head --sql`.
 python -m unittest discover -s tests -p 'test_database.py' -v
 ```
 
-The test uses a temporary SQLite database to check migrations and basic queries.
-Testing against a running PostgreSQL server is still pending.
+Integration tests use temporary PostgreSQL databases. Set `TEST_DATABASE_URL`
+to a PostgreSQL account with CREATEDB permission before running them; see
+[tests/README.md](../tests/README.md). Without it, integration tests are skipped.
 
 We still need to agree on source-specific identifiers for detecting updates,
 and on fields such as amount, topic and publication date.
+
+## Collector storage and CSV export
+
+The `offers` table stores normalized records from the four collectors in PostgreSQL.
+It keeps the French field names, JSON lists, and the source/title/funder/link unique
+key used by the CSV export. It is separate from the five application tables;
+transfer into `funding_opportunities` is not implemented yet.
+
+After `alembic upgrade head`, run any of these from the repository root:
+
+```bash
+python -m database.sync_ademe
+python -m database.sync_bpifrance
+python -m database.sync_ile_de_france
+python -m database.sync_aides_territoires
+python -m backend.export_csv
+```
+
+All commands use `DATABASE_URL`. Aides-territoires also requires
+`AIDES_TERRITOIRES_API_KEY`. CSV export preserves existing `date_ajout` values.
+The daily workflow uses a fresh PostgreSQL service and applies migrations before
+collecting offers. Existing local database files are not imported or deleted.

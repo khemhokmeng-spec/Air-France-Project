@@ -49,6 +49,8 @@ offres = pd.DataFrame([
      "mots_cles": "industrie, industrialisation, technologie verte, énergie",
      "lien": "https://www.economie.gouv.fr/france-2030"},
 ])
+
+
 offres["date_limite"] = pd.to_datetime(offres["date_limite"])
 offres["date_ajout"] = pd.to_datetime(offres["date_ajout"])
 

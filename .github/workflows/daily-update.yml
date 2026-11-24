@@ -1,0 +1,93 @@
+name: Daily offers update
+
+# Refreshes data/funding_offers.csv every day and commits it when it changed.
+# Scheduled runs only start once this file is on the default branch (main).
+
+on:
+  schedule:
+    - cron: "0 5 * * *" # every day at 05:00 UTC (06:00 or 07:00 in Paris)
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fundingfinder
+          POSTGRES_PASSWORD: workflow_test
+          POSTGRES_DB: fundingfinder
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fundingfinder"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://fundingfinder:workflow_test@localhost:5432/fundingfinder
+      TEST_DATABASE_URL: postgresql+psycopg://fundingfinder:workflow_test@localhost:5432/fundingfinder
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4 'SQLAlchemy>=2.0,<3.0' 'alembic>=1.13,<2.0' 'psycopg[binary]>=3.1,<4.0' 'python-dotenv>=1.0,<2.0'
+
+      - name: Run tests
+        run: python -m unittest discover tests
+
+      - name: Create database tables
+        run: alembic upgrade head
+
+      # The database starts empty on every run, so the CSV only holds offers
+      # that are still published. If one source fails, the job stops here and
+      # the previous CSV is kept as it is.
+      - name: Collect ADEME offers
+        run: python -m database.sync_ademe
+
+      - name: Collect Bpifrance offers
+        run: python -m database.sync_bpifrance
+
+      - name: Collect Île-de-France offers
+        run: python -m database.sync_ile_de_france
+
+      # Needs the repository secret AIDES_TERRITOIRES_API_KEY
+      # (Settings -> Secrets and variables -> Actions).
+      - name: Collect Aides-territoires offers
+        env:
+          AIDES_TERRITOIRES_API_KEY: ${{ secrets.AIDES_TERRITOIRES_API_KEY }}
+        run: |
+          if [ -z "$AIDES_TERRITOIRES_API_KEY" ]; then
+            echo "Missing repository secret AIDES_TERRITOIRES_API_KEY"
+            exit 1
+          fi
+          echo "AIDES_TERRITOIRES_API_KEY=$AIDES_TERRITOIRES_API_KEY" > .env
+          python -m database.sync_aides_territoires
+
+      - name: Export all offers to one CSV
+        run: python -m backend.export_csv
+
+      - name: Commit the updated CSV file
+        run: |
+          git add data/funding_offers.csv
+          if git diff --cached --quiet; then
+            echo "No change in the offers."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update funding offers ($(date -u +%Y-%m-%d))"
+          git push

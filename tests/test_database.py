@@ -1,15 +1,16 @@
-"""Portable smoke checks; PostgreSQL integration still requires a running server."""
+"""PostgreSQL migration and query integration checks."""
 import os
-import tempfile
 import unittest
 from datetime import date
 from unittest.mock import patch
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, event, inspect
+from sqlalchemy import create_engine, inspect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+
+from postgres_helpers import temporary_database
 
 from database.models import User, Project, FundingOpportunity
 from database.queries import list_opportunities, save_application
@@ -17,15 +18,11 @@ from database.queries import list_opportunities, save_application
 
 class DatabaseTest(unittest.TestCase):
     def test_migrations_and_queries(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            url = 'sqlite:///' + tmp + '/test.db'
+        with temporary_database(migrate=False) as url:
             with patch.dict(os.environ, {'DATABASE_URL': url}):
                 config = Config('alembic.ini')
                 command.upgrade(config, 'head')
                 engine = create_engine(url)
-                @event.listens_for(engine, 'connect')
-                def foreign_keys(connection, _):
-                    connection.execute('PRAGMA foreign_keys=ON')
                 try:
                     with Session(engine) as session, session.begin():
                         user = User(email='demo@example.com', name='Demo')
