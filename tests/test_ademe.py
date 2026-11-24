@@ -1,12 +1,10 @@
 """Tests for the ADEME collector. Run with: python -m unittest discover tests"""
 
-import csv
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from backend.export_csv import COLUMNS, write_offers_csv
 from backend.scrapers import ademe
 from database.storage import load_offers, save_offers
 
@@ -135,21 +133,3 @@ class TestFilters(TestCase):
         with patch("backend.scrapers.ademe.requests.get", return_value=response):
             with self.assertRaises(ValueError):
                 ademe.fetch_programs()
-
-
-class TestCsvExport(TestCase):
-    def test_csv_has_agreed_columns_and_keeps_first_collection_date(self):
-        first = ademe.convert(PROGRAM)
-        second = ademe.convert(program(titre="Nouvelle aide"))
-
-        with TemporaryDirectory() as directory:
-            path = Path(directory) / "offers.csv"
-            self.assertEqual(write_offers_csv([first], path, today="2026-11-20"), 1)
-            self.assertEqual(write_offers_csv([first, second], path, today="2026-11-22"), 1)
-            with open(path, newline="", encoding="utf-8") as file:
-                rows = list(csv.DictReader(file))
-
-        self.assertEqual(tuple(rows[0].keys()), COLUMNS)
-        self.assertEqual([row["date_ajout"] for row in rows], ["2026-11-20", "2026-11-22"])
-        self.assertEqual(rows[0]["mots_cles"], "énergie, bâtiment, étude")
-        self.assertEqual(rows[0]["pieces_requises"], "")

@@ -1,6 +1,6 @@
 name: Daily offers update
 
-# Refreshes the offer CSV files in data/ every day and commits them when they changed.
+# Refreshes data/funding_offers.csv every day and commits it when it changed.
 # Scheduled runs only start once this file is on the default branch (main).
 
 on:
@@ -18,7 +18,10 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    env:
+      # Optional repository secret; without it the Aides-territoires step is skipped.
+      AIDES_TERRITOIRES_API_KEY: ${{ secrets.AIDES_TERRITOIRES_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -32,21 +35,30 @@ jobs:
       - name: Run tests
         run: python -m unittest discover tests
 
-      # Each source runs even if another one failed; the job is still marked
-      # as failed at the end so that the problem is noticed.
+      # The database starts empty on every run, so the CSV only holds offers
+      # that are still published. If one source fails, the job stops here and
+      # the previous CSV is kept as it is.
       - name: Collect ADEME offers
-        id: ademe
-        continue-on-error: true
         run: python -m database.sync_ademe
 
       - name: Collect Bpifrance offers
-        id: bpifrance
-        continue-on-error: true
         run: python -m database.sync_bpifrance
 
-      - name: Commit the updated CSV files
+      - name: Collect Île-de-France offers
+        run: python -m database.sync_ile_de_france
+
+      - name: Collect Aides-territoires offers
+        if: env.AIDES_TERRITOIRES_API_KEY != ''
         run: |
-          git add data/ademe_offers.csv data/bpifrance_offers.csv
+          echo "AIDES_TERRITOIRES_API_KEY=$AIDES_TERRITOIRES_API_KEY" > .env
+          python -m database.sync_aides_territoires
+
+      - name: Export all offers to one CSV
+        run: python -m backend.export_csv
+
+      - name: Commit the updated CSV file
+        run: |
+          git add data/funding_offers.csv
           if git diff --cached --quiet; then
             echo "No change in the offers."
             exit 0
@@ -55,9 +67,3 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update funding offers ($(date -u +%Y-%m-%d))"
           git push
-
-      - name: Report a failed source
-        if: steps.ademe.outcome == 'failure' || steps.bpifrance.outcome == 'failure'
-        run: |
-          echo "ADEME: ${{ steps.ademe.outcome }} - Bpifrance: ${{ steps.bpifrance.outcome }}"
-          exit 1

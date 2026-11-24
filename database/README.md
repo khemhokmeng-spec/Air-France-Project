@@ -24,11 +24,19 @@ Run `python -m database.sync_aides_territoires` from the repository root to fetc
 
 Run `python -m database.sync_ile_de_france` to fetch Île-de-France offers and upsert them into SQLite.
 
-Run `python -m database.sync_ademe` to fetch the open ADEME offers and upsert them into SQLite. No API key is needed. The same run also writes `data/ademe_offers.csv` with the columns agreed with the frontend team (`titre, financeur, type_aide, date_limite, date_ajout, resume, eligibilite, pieces_requises, mots_cles, lien`). `date_ajout` is the day an offer was first collected and is kept from one run to the next, so new offers can be spotted.
+Run `python -m database.sync_ademe` to fetch the open ADEME offers and upsert them into SQLite. No API key is needed.
 
-Run `python -m database.sync_bpifrance` to fetch the open Bpifrance calls for projects, upsert them into SQLite and write `data/bpifrance_offers.csv` (same columns as the ADEME file). It needs `beautifulsoup4` and takes about 30 seconds, because it reads the listing and then each call page with a one-second pause.
+Run `python -m database.sync_bpifrance` to fetch the open Bpifrance calls for projects and upsert them into SQLite. It needs `beautifulsoup4` and takes about 30 seconds, because it reads the listing and then each call page with a one-second pause.
 
-Daily update: the GitHub Actions workflow `.github/workflows/daily-update.yml` runs the tests and the ADEME and Bpifrance syncs every day at 05:00 UTC, then commits the CSV files in `data/` to `main` when they changed. It can also be started by hand from the Actions tab ("Daily offers update" → "Run workflow"). Only the CSV is updated on GitHub; the SQLite file stays local. To add another funder to the daily update, add its sync command and its CSV to the workflow.
+## CSV export
+
+Run `python -m backend.export_csv` after the syncs. It reads every offer in SQLite, whatever its source, and writes one file, `data/funding_offers.csv`. Columns: the fields of the common format (`titre, financeur, type_aide, date_limite, resume, eligibilite, pieces_requises, mots_cles, lien, source, date_maj`), then `date_ajout`. The two list fields are written as text separated by ", ".
+
+`date_ajout` is the day an offer first appeared in the CSV. SQLite does not store it: the export reads it back from the previous CSV, so an offer already in the file keeps its date and a new one gets today's date. An offer whose title, funder or link changes at the source counts as a new offer.
+
+The storage never deletes an offer, so a local database that has been used for several days also holds offers that are no longer published. For a clean export, delete `data/funding.db` and run the syncs again before exporting.
+
+Daily update: the GitHub Actions workflow `.github/workflows/daily-update.yml` runs every day at 05:00 UTC. It runs the tests, then the ADEME, Bpifrance and Île-de-France syncs on an empty database, then the export, and commits `data/funding_offers.csv` to `main` when it changed. If a source fails, nothing is committed and the previous file stays. It can also be started by hand from the Actions tab ("Daily offers update" → "Run workflow"). Aides-territoires is included only when the repository has a secret named `AIDES_TERRITOIRES_API_KEY` (Settings → Secrets and variables → Actions). To add another funder, add its sync command to the workflow.
 
 Notes on the ADEME offers:
 

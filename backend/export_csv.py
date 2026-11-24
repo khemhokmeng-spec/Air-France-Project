@@ -1,24 +1,31 @@
-"""Export collected offers to the CSV format agreed with the frontend team.
+"""Common CSV export: every offer stored in SQLite -> data/funding_offers.csv.
 
-Columns: titre, financeur, type_aide, date_limite, date_ajout, resume,
-eligibilite, pieces_requises, mots_cles, lien.
+Run it after the sync scripts:
 
-`date_ajout` is the day we first collected an offer. It is kept from the
-previous CSV when the offer was already there, so the app can show what is new.
+    python -m backend.export_csv
+
+Columns: the common offer format of `database.storage` (including `source`
+and `date_maj`), plus `date_ajout`.
+
+`date_ajout` is the day an offer first appeared in the CSV. The database does
+not store it, so it is carried over from the previous CSV: an offer already in
+the file keeps its date, a new one gets today's date.
 """
 
 import csv
 from datetime import date
 from pathlib import Path
 
-COLUMNS = (
-    "titre", "financeur", "type_aide", "date_limite", "date_ajout", "resume",
-    "eligibilite", "pieces_requises", "mots_cles", "lien",
-)
+from database.storage import DB_PATH, FIELDS, LIST_FIELDS, load_offers
+
+CSV_PATH = DB_PATH.parent / "funding_offers.csv"
+COLUMNS = FIELDS + ("date_ajout",)
+# An offer is identified the same way as in the database.
+IDENTITY = ("source", "titre", "financeur", "lien")
 
 
 def _key(row):
-    return (row["titre"], row["lien"])
+    return tuple(row.get(field, "") for field in IDENTITY)
 
 
 def _known_dates(path):
@@ -33,23 +40,33 @@ def _known_dates(path):
         }
 
 
-def write_offers_csv(offers, path, today=None):
-    """Write the offers to `path` and return how many of them are new."""
+def export_csv(db_path=DB_PATH, csv_path=CSV_PATH, today=None):
+    """Write every stored offer to the CSV. Return (offers written, new offers)."""
+    offers = load_offers(db_path)
+    if not offers:
+        # Never replace the CSV with an empty file.
+        raise RuntimeError("No offer in the database; run the sync scripts first")
+
     today = today or date.today().isoformat()
-    known = _known_dates(path)
+    known = _known_dates(csv_path)
     new = 0
     rows = []
     for offer in offers:
-        row = {column: offer.get(column, "") for column in COLUMNS}
-        row["pieces_requises"] = ", ".join(offer["pieces_requises"])
-        row["mots_cles"] = ", ".join(offer["mots_cles"])
+        row = dict(offer)
+        for field in LIST_FIELDS:
+            row[field] = ", ".join(offer[field])
         row["date_ajout"] = known.get(_key(row), today)
         new += _key(row) not in known
         rows.append(row)
 
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", newline="", encoding="utf-8") as file:
+    Path(csv_path).parent.mkdir(parents=True, exist_ok=True)
+    with open(csv_path, "w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
-    return new
+    return len(rows), new
+
+
+if __name__ == "__main__":
+    count, new = export_csv()
+    print(f"{count} offers exported ({new} new) -> {CSV_PATH.name}")
