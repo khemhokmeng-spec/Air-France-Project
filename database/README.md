@@ -2,14 +2,158 @@
 
 Owners: Rakesh, Haoyu.
 
-Prototype: SQLite. Target: PostgreSQL (see `docs/Organization.docx`).
+This folder contains the PostgreSQL foundation using SQLAlchemy. It is not
+connected to the API or Streamlit yet, so the app still shows the sample offers.
 
-## Fields of an offer (starting proposal, to be validated by the team)
+## What is in this folder?
 
-Fields used by the current prototype (names as in the code):
-`titre` (title), `financeur` (funder), `type_aide` (type of aid),
-`date_limite` (deadline), `resume` (summary), `eligibilite` (eligibility),
-`pieces_requises` (required documents), `mots_cles` (keywords), `lien` (link).
+- `models.py` defines the five tables and how they link together.
+- `connection.py` reads the connection URL from `.env` and handles database sessions.
+- `queries.py` has a few queries to get offers, find a user's projects and save an application.
+- `migrations/` keeps track of table changes with Alembic.
 
-To discuss: amount, topic, publication date, source, and a unique identifier
-to detect duplicates and updates.
+## PostgreSQL tables
+
+| Table | Main fields | Relationships |
+|---|---|---|
+| `users` | unique email, name | owns projects and saved applications |
+| `projects` | name, description, location, optional budget, currency | belongs to a user |
+| `funding_opportunities` | title, funder, aid type, deadline, summary, eligibility, required documents, keywords, unique source URL, raw text | has criteria |
+| `criteria` | category, description, mandatory flag | belongs to an opportunity |
+| `saved_applications` | status, notes | references a user, project and opportunity |
+
+Each table has an integer ID. Users, projects, offers and saved applications
+also have a creation date. A project budget cannot be negative, and an application
+can be `saved`, `draft`, `submitted` or `archived`. Saving the same offer for the
+same user and project twice does not create a second application.
+
+Deleting an offer through the ORM also deletes its criteria. If a saved
+application still refers to that offer, the database blocks the deletion. The
+same protection applies to users and projects linked to saved applications.
+
+For now, this only covers the basic records. Login, organizations, uploaded
+documents and funding rounds can be added later. When connecting the API, we
+still need to normalize email addresses and check user permissions.
+`save_application()` checks that the project belongs to the user; writing directly
+to the models skips that check.
+
+The PostgreSQL schema uses the source URL to avoid duplicate offers for now. The collector should
+clean up URLs before saving them.
+
+## PostgreSQL setup
+
+From the repository root, activate your virtual environment, then run:
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+You will need PostgreSQL running locally. If you use Docker, start it with:
+
+```bash
+docker run --name fundingfinder-postgres \
+  -e POSTGRES_USER=fundingfinder \
+  -e POSTGRES_PASSWORD=change_me \
+  -e POSTGRES_DB=fundingfinder \
+  -p 127.0.0.1:5432:5432 \
+  -v fundingfinder-postgres-data:/var/lib/postgresql/data \
+  -d postgres:16
+```
+
+The example above uses a local test password. If you change it, update `.env` too:
+
+```dotenv
+DATABASE_URL=postgresql+psycopg://fundingfinder:change_me@localhost:5432/fundingfinder
+```
+
+Once PostgreSQL is ready, create the tables:
+
+```bash
+alembic upgrade head
+alembic current
+```
+
+Next time, you can restart the same container with
+`docker start fundingfinder-postgres`. The migration creates empty tables; it
+does not add sample users or offers.
+
+## Using it in Python
+
+```python
+from database.connection import session_scope
+from database.models import User, Project
+from database.queries import list_opportunities
+
+with session_scope() as session:
+    user = User(email="demo@example.com", name="Demo")
+    session.add(user)
+    session.flush()  # assigns user.id before creating the project
+    session.add(Project(user_id=user.id, name="Demo project",
+                        description="Industrial energy efficiency"))
+
+with session_scope() as session:
+    for offer in list_opportunities(session, funder="ADEME"):
+        print(offer.id, offer.title)
+```
+
+`session_scope()` saves the changes when the block finishes. If something fails,
+it rolls them back and closes the session. Read the results or turn them into
+response data inside the `with` block. The query functions leave committing to
+this block.
+
+Calling `save_application()` again returns the existing application. If two
+requests try to save it at exactly the same time, the database may raise an
+`IntegrityError`; the API will need to handle that case.
+
+`list_opportunities()` can filter by funder and hide expired offers. It also
+accepts `limit` and `offset` for pagination. Offers without a deadline stay in the
+list, but we still need to check whether they are actually open. Pass `today`
+explicitly if the API needs to use a particular timezone for date filtering.
+
+## Connecting the current frontend
+
+The frontend uses French field names. Here are the matching database names:
+
+| Prototype | ORM field |
+|---|---|
+| `titre` | `title` |
+| `financeur` | `funder` |
+| `type_aide` | `aid_type` |
+| `date_limite` | `deadline` |
+| `date_ajout` | `created_at` |
+| `resume` | `summary` |
+| `eligibilite` | `eligibility` |
+| `pieces_requises` | `required_documents` |
+| `mots_cles` | `keywords` (comma-separated text for prototype compatibility) |
+| `lien` | `source_url` |
+
+## Changing the tables
+
+After editing `models.py`, generate a migration and check it before applying it:
+
+```bash
+alembic revision --autogenerate -m "Describe the schema change"
+# Review the generated migration before applying it.
+alembic upgrade head
+alembic check
+```
+
+The database must be running and up to date before generating a new migration.
+Use Alembic to create and change tables so everyone can apply the same changes.
+
+`alembic downgrade -1` undoes the last migration. Undoing the first one deletes
+all five tables and their data. To just look at the SQL without connecting to
+PostgreSQL, run `alembic upgrade head --sql`.
+
+## Running the checks
+
+```bash
+python -m unittest discover -s tests -p 'test_database.py' -v
+```
+
+The test uses a temporary SQLite database to check migrations and basic queries.
+Testing against a running PostgreSQL server is still pending.
+
+We still need to agree on source-specific identifiers for detecting updates,
+and on fields such as amount, topic and publication date.

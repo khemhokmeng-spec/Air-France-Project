@@ -30,9 +30,16 @@ The data shown is fictional for now.
 
 Split taken from `docs/Organization.docx`. It may change.
 
+## Database
+
+The first version of the database code is in place: five tables, a few basic
+queries and an Alembic migration to create them. It uses PostgreSQL and
+SQLAlchemy. See [database/README.md](database/README.md) to set it up.
+We still need to connect it to the API and frontend.
+
 ## Next steps
 
-1. Define the fields of a funding offer (see `database/README.md`).
+1. Initialize PostgreSQL using the [database setup guide](database/README.md).
 2. Replace the fictional frontend data with the database.
 3. Write a first scraper (one source) and connect it to the database.
 4. Replace the keyword-based analysis with real scoring.
