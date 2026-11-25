@@ -77,9 +77,20 @@ class TestExportCsv(TestCase):
 
     def test_storage_updates_records_and_preserves_json_lists(self):
         save_offers([offer()], self.db)
+        from datetime import date
+        from sqlalchemy import create_engine, update
+        from database.models import CollectedOffer
+        engine = create_engine(self.db)
+        try:
+            with engine.begin() as connection:
+                connection.execute(update(CollectedOffer).values(date_ajout=date(2020, 1, 1)))
+        finally:
+            engine.dispose()
         updated = offer(resume="Updated", mots_cles=["new", "énergie"])
         save_offers([updated], self.db)
         self.assertEqual(load_offers(self.db), [updated])
+        self.assertEqual(load_offers(self.db, include_date_added=True),
+                         [{**updated, "date_ajout": date(2020, 1, 1)}])
 
     def test_invalid_batch_does_not_save_partial_records(self):
         with self.assertRaises(ValueError):

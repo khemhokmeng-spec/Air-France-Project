@@ -7,7 +7,7 @@ connected to the API or Streamlit yet, so the app still shows the sample offers.
 
 ## What is in this folder?
 
-- `models.py` defines five application tables and the collector records table.
+- `models.py` defines application tables, collector records, project documents and analysis history.
 - `connection.py` reads the connection URL from `.env` and handles database sessions.
 - `queries.py` has a few queries to get offers, find a user's projects and save an application.
 - `migrations/` keeps track of table changes with Alembic.
@@ -31,8 +31,7 @@ Deleting an offer through the ORM also deletes its criteria. If a saved
 application still refers to that offer, the database blocks the deletion. The
 same protection applies to users and projects linked to saved applications.
 
-For now, this only covers the basic records. Login, organizations, uploaded
-documents and funding rounds can be added later. When connecting the API, we
+For now, this only covers the basic records. Login, organizations and funding rounds can be added later. When connecting the API, we
 still need to normalize email addresses and check user permissions.
 `save_application()` checks that the project belongs to the user; writing directly
 to the models skips that check.
@@ -182,3 +181,42 @@ The daily workflow uses a fresh PostgreSQL service and applies migrations before
 collecting offers. Existing local database files are not imported or deleted.
 
 Daily update: the GitHub Actions workflow `.github/workflows/daily-update.yml` runs every day at 05:23 UTC (GitHub may start it later when its servers are busy). It runs the tests, then the ADEME, Bpifrance, Île-de-France and Aides-territoires syncs on an empty database, then the export, and commits `data/funding_offers.csv` to `main` when it changed. If a source fails, nothing is committed and the previous file stays. It can also be started by hand from the Actions tab ("Daily offers update" → "Run workflow"). The Aides-territoires sync needs a repository secret named `AIDES_TERRITOIRES_API_KEY` (Settings → Secrets and variables → Actions); without it the run fails and the CSV is left as it is. To add another funder, add its sync command to the workflow.
+
+
+## Frontend persistence (migration 0003)
+
+The current `frontend/app1.py` has an offer watch and a project upload/analysis
+screen. The schema now also covers the data needed to reopen an analysis:
+
+| Frontend data | Storage |
+|---|---|
+| Uploaded PDF/PPTX/DOCX/XLSX/TXT | `project_documents`: project, original filename, MIME type, file bytes, extracted text, creation time |
+| One completed analysis | `project_analyses`: document, method/version, creation time |
+| Ranked funding cards | `analysis_results`: position, title, funder, link, deadline, matched and missing keyword lists |
+| First discovery of a collected offer | `offers.date_ajout`, set on insertion and preserved by upsert |
+
+Each upload creates a new document record; analyses refer to that document.
+The project supplies ownership, so it is not duplicated in analysis tables.
+Files are stored as binary data for this prototype; large-file object storage can
+be added later. Treat saved documents as immutable to retain analysis inputs.
+Results snapshot the displayed offer fields, so a later source update does not
+change old results. They can represent sample offers or collector records without
+requiring transfer to `funding_opportunities` first.
+
+Use `save_project_document()`, `save_project_analysis()` and
+`load_analysis_results()` inside `session_scope()`. These helpers check project
+ownership. Analysis saving accepts the dictionaries returned by
+`analyser_projet()`; reading reconstructs the `afficher_resultats()` format.
+Counts, ratios and strength labels are calculated from the stored keyword lists.
+Filters, deadline countdowns and downloadable checklist ZIPs are generated when
+needed rather than stored separately.
+
+`load_offers(include_date_added=True)` includes the database discovery date as a
+Python date. Its default output and the existing CSV export remain compatible.
+The CSV still preserves its own historical first-seen dates across fresh daily
+databases. Existing database rows receive the migration day as `date_ajout`;
+that is a backfill, not their historical discovery date.
+
+Apply with `alembic upgrade head`. Downgrading 0003 removes document and analysis
+history and the new discovery-date column. The Streamlit demo still uses sample
+data; API/frontend wiring and user authentication are separate work.

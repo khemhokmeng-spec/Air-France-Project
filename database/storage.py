@@ -72,11 +72,12 @@ def save_offers(offers, url=None):
     return len(rows)
 
 
-def load_offers(url=None):
+def load_offers(url=None, *, include_date_added=False):
     """Return dated offers first, followed by undated offers."""
     engine = _engine(url)
     table = CollectedOffer.__table__
-    statement = select(*(table.c[field] for field in FIELDS)).order_by(
+    fields = FIELDS + ("date_ajout",) if include_date_added else FIELDS
+    statement = select(*(table.c[field] for field in fields)).order_by(
         case((table.c.date_limite == "", 1), else_=0),
         table.c.date_limite, table.c.titre, table.c.id,
     )

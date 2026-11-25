@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, LargeBinary, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -84,6 +84,7 @@ class SavedApplication(TimestampMixin, Base):
 class CollectedOffer(Base):
     """Normalized source records used by collectors and CSV export."""
     __tablename__ = "offers"
+    date_ajout: Mapped[date] = mapped_column(Date, server_default=func.current_date())
     __table_args__ = (UniqueConstraint("source", "titre", "financeur", "lien",
                                       name="uq_collected_offer"),)
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -98,3 +99,43 @@ class CollectedOffer(Base):
     date_maj: Mapped[str] = mapped_column(Text)
     pieces_requises: Mapped[list[str]] = mapped_column(JSON)
     mots_cles: Mapped[list[str]] = mapped_column(JSON)
+
+
+class ProjectDocument(TimestampMixin, Base):
+    """One uploaded file and its extracted text; a new upload creates a new row."""
+    __tablename__ = "project_documents"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), index=True)
+    filename: Mapped[str] = mapped_column(Text)
+    content_type: Mapped[str | None] = mapped_column(String(255))
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+    extracted_text: Mapped[str] = mapped_column(Text)
+
+
+class ProjectAnalysis(TimestampMixin, Base):
+    """A completed analysis of an immutable document, with its method version."""
+    __tablename__ = "project_analyses"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("project_documents.id"), index=True)
+    method: Mapped[str] = mapped_column(String(100))
+    results: Mapped[list["AnalysisResult"]] = relationship(
+        cascade="all, delete-orphan", back_populates="analysis")
+
+
+class AnalysisResult(Base):
+    """Snapshot of one frontend result; keyword counts and ratio are derived."""
+    __tablename__ = "analysis_results"
+    __table_args__ = (
+        UniqueConstraint("analysis_id", "position", name="uq_analysis_result_position"),
+        CheckConstraint("position >= 0", name="ck_analysis_result_position"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    analysis_id: Mapped[int] = mapped_column(ForeignKey("project_analyses.id"), index=True)
+    position: Mapped[int] = mapped_column()
+    title: Mapped[str] = mapped_column(Text)
+    funder: Mapped[str] = mapped_column(Text)
+    source_url: Mapped[str] = mapped_column(Text)
+    deadline: Mapped[date | None] = mapped_column(Date)
+    matched_keywords: Mapped[list[str]] = mapped_column(JSON)
+    missing_keywords: Mapped[list[str]] = mapped_column(JSON)
+    analysis: Mapped["ProjectAnalysis"] = relationship(back_populates="results")
