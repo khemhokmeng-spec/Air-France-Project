@@ -180,3 +180,5 @@ All commands use `DATABASE_URL`. Aides-territoires also requires
 `AIDES_TERRITOIRES_API_KEY`. CSV export preserves existing `date_ajout` values.
 The daily workflow uses a fresh PostgreSQL service and applies migrations before
 collecting offers. Existing local database files are not imported or deleted.
+
+Daily update: the GitHub Actions workflow `.github/workflows/daily-update.yml` runs every day at 05:23 UTC (GitHub may start it later when its servers are busy). It runs the tests, then the ADEME, Bpifrance, Île-de-France and Aides-territoires syncs on an empty database, then the export, and commits `data/funding_offers.csv` to `main` when it changed. If a source fails, nothing is committed and the previous file stays. It can also be started by hand from the Actions tab ("Daily offers update" → "Run workflow"). The Aides-territoires sync needs a repository secret named `AIDES_TERRITOIRES_API_KEY` (Settings → Secrets and variables → Actions); without it the run fails and the CSV is left as it is. To add another funder, add its sync command to the workflow.

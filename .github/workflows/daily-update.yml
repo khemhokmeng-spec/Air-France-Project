@@ -5,7 +5,8 @@ name: Daily offers update
 
 on:
   schedule:
-    - cron: "0 5 * * *" # every day at 05:00 UTC (06:00 or 07:00 in Paris)
+    # Not on the hour: GitHub is busiest then and may delay or drop scheduled runs.
+    - cron: "23 5 * * *" # every day at 05:23 UTC (06:23 or 07:23 in Paris)
   workflow_dispatch: # "Run workflow" button in the Actions tab
 
 permissions:
