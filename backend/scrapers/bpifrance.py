@@ -20,6 +20,8 @@ from urllib.robotparser import RobotFileParser
 import requests
 from bs4 import BeautifulSoup
 
+from backend.scrapers.text import shorten
+
 BASE = "https://www.bpifrance.fr"
 LISTING_URL = BASE + "/nos-appels-a-projets-concours"
 # The site answers 403 to identifiers that do not start with "Mozilla/5.0", so
@@ -47,10 +49,6 @@ def text_of(element):
     if element is None:
         return ""
     return re.sub(r"\s+", " ", element.get_text(" ", strip=True)).strip()
-
-
-def shorten(text, limit):
-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
 def parse_date(value):

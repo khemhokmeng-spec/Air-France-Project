@@ -18,6 +18,8 @@ from datetime import date, datetime
 
 import requests
 
+from backend.scrapers.text import shorten
+
 SITE = "https://mission-transition-ecologique.beta.gouv.fr"
 API_URL = SITE + "/api/programs"
 HEADERS = {"User-Agent": "ESILV-PI2-FundingFinder (projet etudiant)"}
@@ -122,7 +124,7 @@ def summary(program):
     suffix = f" Montant : {suffix}." if suffix else ""
     room = RESUME_MAX - len(suffix)
     if len(text) > room:
-        text = text[: room - 1].rstrip() + "…"
+        text = shorten(text, room)
     return (text + suffix).strip()
 
 
