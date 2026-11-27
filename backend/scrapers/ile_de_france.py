@@ -12,6 +12,8 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from backend.scrapers.text import shorten
+
 API_URL = (
     "https://data.iledefrance.fr/api/explore/v2.1/catalog/"
     "datasets/aides-appels-a-projets/records"
@@ -64,7 +66,7 @@ def convert(record, deadline):
         "financeur": record.get("porteur_aide") or SOURCE,
         "type_aide": "Aide régionale",
         "date_limite": deadline,
-        "resume": clean(description)[:500],
+        "resume": shorten(clean(description), 500),
         "eligibilite": "; ".join(audience) + (". " + precision if precision else ""),
         "pieces_requises": [],
         "mots_cles": list(dict.fromkeys(clean(tag) for tag in tags if tag)),

@@ -14,6 +14,8 @@ from pathlib import Path
 
 import requests
 
+from backend.scrapers.text import shorten
+
 BASE = "https://aides-territoires.beta.gouv.fr/api"
 SITE = "https://aides-territoires.beta.gouv.fr"
 HEADERS = {"User-Agent": "ESILV-PI2-FundingFinder (projet etudiant)"}
@@ -72,7 +74,7 @@ def convert(aid):
         "financeur": ", ".join(aid.get("financers") or []),
         "type_aide": ", ".join(aid.get("aid_types") or []),
         "date_limite": deadline[:10] if deadline else "",
-        "resume": clean(aid.get("description"))[:500],
+        "resume": shorten(clean(aid.get("description")), 500),
         "eligibilite": clean(aid.get("eligibility")),
         "pieces_requises": [],
         "mots_cles": aid.get("categories") or [],
