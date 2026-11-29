@@ -16,3 +16,8 @@ python-dotenv>=1.0,<2.0
 # Collectors (APIs and Bpifrance scraper)
 requests
 beautifulsoup4
+
+# AI matching engine
+scikit-learn
+
+sentence-transformers
