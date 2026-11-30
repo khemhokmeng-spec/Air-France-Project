@@ -47,8 +47,13 @@ jobs:
       - name: Install dependencies
         run: pip install requests beautifulsoup4 'SQLAlchemy>=2.0,<3.0' 'alembic>=1.13,<2.0' 'psycopg[binary]>=3.1,<4.0' 'python-dotenv>=1.0,<2.0'
 
+      # Only the tests of what this job uses (collectors, database, export).
+      # Other modules, such as the AI matching engine, need heavy packages
+      # that are not installed here and are tested separately.
       - name: Run tests
-        run: python -m unittest discover tests
+        env:
+          PYTHONPATH: tests
+        run: python -m unittest -v test_ademe test_bpifrance test_text test_export_csv test_database test_frontend_records
 
       - name: Create database tables
         run: alembic upgrade head
