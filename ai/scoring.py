@@ -116,7 +116,7 @@ def rank_funding(project_text, offers, today=None,
 
     results["industry_score"] = (
         results["matched_terms"].apply(
-            lambda terms: 100.0 if terms else 0.0
+            lambda terms: min(len(set(terms)) * 20.0, 100.0)
         )
     )
 
