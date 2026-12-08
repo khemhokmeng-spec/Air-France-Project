@@ -1,4 +1,6 @@
+import importlib.util
 import io
+import sys
 import unicodedata
 import zipfile
 from pathlib import Path
@@ -11,9 +13,19 @@ st.title("Veille financements innovation")
 
 AUJOURDHUI = pd.Timestamp.today().normalize()
 
+# [AJOUT RUSSELL] Permet d'importer le dossier ai/ (moteur IA de Rakesh) depuis frontend/
+RACINE_PROJET = Path(__file__).resolve().parent.parent
+if str(RACINE_PROJET) not in sys.path:
+    sys.path.insert(0, str(RACINE_PROJET))
+
+# [AJOUT RUSSELL] Sert à : savoir si le moteur IA de Rakesh peut tourner (paquet sentence-transformers installé).
+# On vérifie seulement sa présence : le moteur, très lourd, n'est chargé qu'au clic sur
+# "Analyser mon projet", pour que la page s'ouvre vite. Sinon : analyse par mots-clés de Manon.
+IA_DISPONIBLE = importlib.util.find_spec("sentence_transformers") is not None
+
 
 # [AJOUT RUSSELL] Vraies offres collectées chaque jour par le robot GitHub (data/funding_offers.csv)
-FICHIER_OFFRES = Path(__file__).resolve().parent.parent / "data" / "funding_offers.csv"
+FICHIER_OFFRES = RACINE_PROJET / "data" / "funding_offers.csv"
 COLONNES_TEXTE = ["titre", "financeur", "type_aide", "resume", "eligibilite",
                   "pieces_requises", "mots_cles", "lien"]
 
@@ -163,6 +175,46 @@ def afficher_resultats(resultats):
             st.caption(f"Date limite : {fmt_date(r['date_limite'])}")
             if r["lien"]:
                 st.link_button("Voir l'offre officielle", r["lien"])
+
+
+# [AJOUT RUSSELL] Sert à : lancer l'analyse IA de Rakesh (similarité de sens + score aviation)
+# et renvoyer les meilleures offres avec leurs points forts et points faibles, en français.
+def analyser_projet_ia(texte, offres, nombre):
+    """Appelle le moteur IA (ai/summarizer.py). Les offres expirées sont retirées par le moteur."""
+    from ai.summarizer import recommend_funding  # chargé seulement ici (lent la première fois)
+    return recommend_funding(texte, offres, top_k=nombre, language="fr")
+
+
+# [AJOUT RUSSELL] Sert à : afficher une carte par offre proposée par l'IA
+# (score sur 100, points forts, points faibles, explication du score).
+def afficher_resultats_ia(resultats):
+    """Affiche les résultats du moteur IA."""
+    for r in resultats:
+        score = r["relevance_score"]
+        if score >= 60:
+            niveau = "🟢 Très pertinent"
+        elif score >= 30:
+            niveau = "🟠 Moyennement pertinent"
+        else:
+            niveau = "🔴 Peu pertinent"
+
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([4, 3, 2])
+            c1.markdown(f"**{r['title']}** · {r['organization']}")
+            c2.write(niveau)
+            c3.write(f"Score : **{score:.0f}/100**")
+            with st.expander("Points forts et points faibles"):
+                st.markdown("**Points forts**")
+                for p in r["strengths"] or ["Aucun point fort détecté"]:
+                    st.write(f"- ✅ {p}")
+                st.markdown("**Points faibles / à vérifier**")
+                for p in r["weaknesses"] or ["Aucun"]:
+                    st.write(f"- ⚠️ {p}")
+                st.caption(r["explanation"])
+            date = pd.to_datetime(r["deadline"], errors="coerce")
+            st.caption(f"Date limite : {fmt_date(date)}")
+            if r["official_link"].startswith("http"):
+                st.link_button("Voir l'offre officielle", r["official_link"])
 
 
 # [AJOUT RUSSELL] Sert à : garder seulement les offres qui contiennent un des mots tapés
@@ -349,6 +401,8 @@ with tab_recherche:
                               .sort_values(["nb", "prochaine"], ascending=[False, True]))
                 st.write(f"**{len(organismes)} organisme(s)** financent ce thème "
                          f"({len(trouvees)} offre(s) au total)")
+                # [AJOUT RUSSELL] Export en haut de la liste, comme dans les autres onglets
+                boutons_export(trouvees, "offres_par_theme", "theme")
                 for financeur, ligne in organismes.iterrows():
                     with st.container(border=True):
                         c1, c2, c3 = st.columns([4, 2, 3])
@@ -360,7 +414,6 @@ with tab_recherche:
                             for i, o in offres_org.sort_values(
                                     "date_limite", na_position="last").head(PAR_PAGE).iterrows():
                                 afficher_offre(o, depuis, f"theme_{i}")
-                boutons_export(trouvees, "offres_par_theme", "theme")
     else:
         # Mode B : organisme -> offres
         choix = st.selectbox("Organisme", sorted(offres["financeur"].unique()),
@@ -382,11 +435,16 @@ with tab_recherche:
                     afficher_offre(o, depuis, f"org_{i}")
 
 # Onglet 3 : analyse de projet
+# [AJOUT RUSSELL] Utilise le moteur IA de Rakesh ; sinon l'analyse par mots-clés de Manon.
 with tab2:
     st.subheader("Déposez la présentation de votre projet")
-    st.info("Version de démonstration : le projet est comparé aux mots-clés de chaque "
-            "offre. C'est un rapprochement de vocabulaire, pas une évaluation de "
-            "l'éligibilité. Une analyse par IA (points forts et faibles) est prévue.")
+    if IA_DISPONIBLE:
+        st.info("Analyse par IA : le sens du projet est comparé à chaque offre "
+                "(modèle multilingue), avec un bonus pour les offres liées à l'aviation. "
+                "L'éligibilité reste à vérifier manuellement.")
+    else:
+        st.warning("Moteur IA non installé : analyse simple par mots-clés. "
+                   "Pour activer l'IA : pip install sentence-transformers")
 
     fichier = st.file_uploader("Fichier du projet (PDF, PowerPoint, Word, Excel)",
                                type=["pdf", "pptx", "docx", "xlsx", "txt"])
@@ -399,6 +457,13 @@ with tab2:
             st.error(f"Impossible de lire ce fichier : {e}")
         if not texte.strip():
             st.warning("Aucun texte trouvé dans ce fichier.")
+        elif IA_DISPONIBLE:
+            with st.spinner("Analyse IA en cours (la première fois, le modèle se télécharge : "
+                            "compter une à deux minutes)…"):
+                resultats = analyser_projet_ia(texte, offres, PAR_PAGE)
+            st.success(f"Analyse terminée : les {len(resultats)} offres les plus pertinentes, "
+                       "de la meilleure à la moins bonne")
+            afficher_resultats_ia(resultats)
         else:
             st.success("Analyse terminée : financements classés du plus proche au moins proche")
             ouvertes = offres[offres["date_limite"].isna() | (offres["date_limite"] >= AUJOURDHUI)]
